@@ -1,0 +1,17 @@
+{
+  "name": "Phare",
+  "short_name": "Phare",
+  "description": "Mes objectifs de vie : sport, spirituel, relationnel, créatif, artistique.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f9f9",
+  "theme_color": "#0f5c6e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
