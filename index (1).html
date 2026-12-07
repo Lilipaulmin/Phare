@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5c6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Phare">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Phare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un atelier de peintre calme ; on vient y prendre soin de soi, sans pression.
+   IDEA: le carnet d'atelier : toile de lin en fond, cartels de musée, touches de peinture.
+   PICTURE: un paysage peint au pinceau (aube, mer, phare) en en-tête ; l'arbre peint lui aussi.
+   COLOUR+TYPE: lin #efe8dc, outremer #27408b, ocre #d9a03f, vermillon #e0402f ; Fraunces pour les titres, DM Sans pour l'appli.
+   LAYOUT: une colonne de téléphone (max 600px), onglets en bas, cartes comme des feuilles posées sur la toile. */
+:root{color-scheme:light;--bg:#efe8dc;--card:#fffdf8;--ink:#1f2433;--soft:#6b6a72;--line:#e2d9c9;--sea:#27408b;--sea2:#e8ecf7;--sky:#f6efe2;--gold:#b8893a;--sun:#ff7a59;--sport:#e0402f;--spi:#d9a03f;--rel:#d24f7c;--cre:#2f8f6f;--art:#6a4fb3;--weave:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b1a20;--card:#25242c;--ink:#f1ece3;--soft:#a9a4a0;--line:#38363f;--sea:#8fa6ec;--sea2:#2a2f45;--sky:#2b2a31;--gold:#d8b26a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--weave),var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+h2{font:500 30px/1.1 Fraunces,Georgia,serif;margin:28px 0 6px;text-wrap:balance}h3{font-size:17px;margin:0 0 8px}
+.muted{color:var(--soft);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px 18px 8px 16px;padding:18px;margin:16px 0;box-shadow:0 1px 0 rgba(60,40,10,.04),0 8px 20px -14px rgba(60,40,10,.35)}
+h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:19px}
+button,input,textarea,select{font:inherit;color:inherit}
+textarea,input[type=text],select{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
+.btn{min-height:44px;border:0;border-radius:12px;padding:10px 16px;background:var(--sea);color:#fff;font-weight:500;cursor:pointer}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}.row>input{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:relative;color:#fff;background:#1d2d5c;padding:0;overflow:hidden}
+.top .bar{position:absolute;inset:calc(12px + env(safe-area-inset-top)) 0 auto;max-width:600px;margin:0 auto;padding:0 18px;display:flex;justify-content:space-between;align-items:center;z-index:1}
+.brand{font:italic 400 30px Fraunces,Georgia,serif;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.scene{display:block;width:100%;height:calc(190px + env(safe-area-inset-top))}
+.beam{transform-origin:308px 98px;animation:sweep 10s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+</style>
+<header class="top">
+  <div class="bar"><span class="brand">Phare</span></div>
+  <svg class="scene" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <filter id="brush" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .11" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+      <filter id="brush2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <linearGradient id="beamG" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff4d0" stop-opacity=".8"/><stop offset="1" stop-color="#fff4d0" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g filter="url(#brush)">
+      <rect x="-10" y="-10" width="420" height="60" fill="#1d2d5c"/>
+      <rect x="-10" y="40" width="420" height="30" fill="#3a4d8f"/>
+      <rect x="-10" y="64" width="420" height="26" fill="#7a5ea8"/>
+      <rect x="-10" y="86" width="420" height="24" fill="#d9779a"/>
+      <rect x="-10" y="106" width="420" height="22" fill="#f0a86a"/>
+      <rect x="-10" y="124" width="420" height="20" fill="#f6cf7d"/>
+      <circle cx="118" cy="140" r="30" fill="#fbe7a6"/>
+      <circle cx="118" cy="140" r="19" fill="#fff6d6"/>
+    </g>
+    <polygon class="beam" points="308,98 -10,62 -10,132" fill="url(#beamG)"/>
+    <g filter="url(#brush)">
+      <rect x="-10" y="142" width="420" height="60" fill="#27408b"/>
+      <rect x="-10" y="150" width="420" height="14" fill="#2f55a8" opacity=".8"/>
+      <path d="M262 146 Q300 126 346 128 Q378 131 410 144 V150 H262Z" fill="#1a2547"/>
+    </g>
+    <g fill="#fbe7a6" opacity=".85" filter="url(#brush2)"><rect x="92" y="154" width="54" height="3" rx="1.5"/><rect x="100" y="162" width="38" height="3" rx="1.5"/><rect x="110" y="170" width="18" height="3" rx="1.5"/></g>
+    <g fill="#fff" opacity=".3" filter="url(#brush2)"><rect x="200" y="166" width="46" height="2.5" rx="1"/><rect x="26" y="176" width="34" height="2.5" rx="1"/><rect x="300" y="174" width="40" height="2.5" rx="1"/></g>
+    <g transform="translate(296 82)" filter="url(#brush2)"><path d="M3 62 L7 16 H21 L25 62 Z" fill="#f4eee2"/><path d="M4.6 46 H23.4 L24 52 H4 Z M6 28 H22 L22.5 34 H5.5 Z" fill="#e0402f"/><rect x="5" y="7" width="18" height="9" rx="2" fill="#ffe9a8"/><path d="M3 7 L14 -2 L25 7 Z" fill="#1a2547"/><rect x="2" y="15" width="24" height="3" fill="#1a2547"/></g>
+    <rect width="400" height="190" filter="url(#grain)" fill="#fff" opacity=".9" style="mix-blend-mode:overlay"/>
+  </svg>
+</header>
+
+<style>
+.day-nav{display:flex;align-items:center;justify-content:space-between;margin:16px 0 0}
+.day-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px}
+.day-nav b{font-weight:500}.day-nav b::first-letter{text-transform:uppercase}
+.verse{background:var(--sea2);border:0;position:relative}
+.verse blockquote{margin:6px 0 10px;font:italic 400 21px/1.42 Newsreader,Georgia,serif;text-wrap:pretty}
+.verse cite{font-style:normal;font-size:14px;color:var(--soft)}
+.q{font-weight:500;margin:14px 0 8px}
+.keep{float:right;min-height:36px;padding:6px 12px;font-size:14px}
+.acts{display:grid;gap:10px}
+.act{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.chk{width:44px;height:44px;border-radius:52% 48% 45% 55%/55% 45% 55% 45%;border:2px solid var(--c);background:transparent;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:20px}
+.chk.on{background:var(--c)}
+.act .lab{font-size:12px;font-weight:700;color:var(--c);display:block;margin:0 0 2px 2px}
+.act input{padding:9px 11px}
+.idea{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--soft);font-size:13px}
+.done .act input{opacity:.9}
+.moods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.mood{flex:1 1 60px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.mood.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.art{position:relative}
+.cartel{margin:10px 0 14px;padding:14px 16px;background:var(--sky);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:2px}
+.cartel b{display:block;font:italic 500 22px/1.2 Fraunces,Georgia,serif;text-wrap:balance}
+.cartel span{display:block;margin-top:4px;font-weight:500}.cartel small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.art p{margin:10px 0}.art p strong{color:var(--sea)}
+.art .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.art .acts2 a{text-decoration:none;display:inline-flex;align-items:center}
+.presence{display:flex;gap:14px;align-items:baseline}.presence strong{font:500 40px/1 Newsreader,serif;color:var(--sea)}
+label.f{display:block;font-size:14px;color:var(--soft);margin:12px 0 5px}
+.garden{padding:0;overflow:hidden;background:linear-gradient(180deg,var(--sky),var(--card) 70%)}
+.garden svg{display:block;width:100%;height:auto;max-height:210px}
+.garden .info{padding:4px 18px 16px}
+.garden .stage{font:500 23px/1.2 Fraunces,Georgia,serif}
+.lvl{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 6px}.lvl i{display:block;height:100%;background:linear-gradient(90deg,#57b26d,#2f7f4a)}
+.fruits{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:8px}.fruits span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+.grow{transform-origin:150px 196px;animation:grow 1.1s cubic-bezier(.3,1.4,.5,1)}
+@keyframes grow{from{transform:scale(.82);opacity:.4}to{transform:scale(1);opacity:1}}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#2f7f4a;color:#fff;padding:10px 18px;border-radius:99px;font-weight:500;opacity:0;transition:.35s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast" role="status"></div>
+<main class="wrap">
+<section id="v-today"></section>
+<section id="v-week" hidden></section>
+<section id="v-goals" hidden></section>
+<section id="v-refuge" hidden></section>
+</main>
+
+<style>
+.radar{position:relative;height:300px}.radar svg{position:absolute;inset:0;width:100%;height:100%}
+.sl{display:grid;grid-template-columns:92px minmax(0,1fr) 28px;gap:10px;align-items:center;margin:8px 0}
+.sl span{font-size:14px;font-weight:500;color:var(--c)}.sl b{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--c);height:32px}
+.hist .wk{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.bars{display:flex;gap:3px;height:26px;align-items:flex-end}.bars i{flex:1;border-radius:3px 3px 0 0;background:var(--c);min-height:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:38px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip.on{background:var(--c,var(--sea));border-color:var(--c,var(--sea));color:#fff}
+.goal{border-left:5px solid var(--c)}
+.goal h3{display:flex;justify-content:space-between;gap:8px}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:var(--c)}
+.step{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.step input{width:22px;height:22px;accent-color:var(--c);flex:none}
+.step.ok span{text-decoration:line-through;color:var(--soft)}
+.x{border:0;background:transparent;color:var(--soft);cursor:pointer;min-width:44px;min-height:40px;font-size:14px}
+.x.sure{color:#d23c3c;font-weight:700}
+.list{list-style:none;margin:0 0 10px;padding:0}
+.list li{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.list li>div{flex:1}.list .ans{font-size:13px;color:var(--cre);font-weight:700}
+.vk{font:italic 18px/1.4 Newsreader,serif}
+.help{background:var(--sea2);border:0}
+.files li{align-items:center}.ftag{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:3px 9px}
+.flink{flex:1;color:var(--ink);font-weight:500;text-decoration:none;overflow-wrap:anywhere;min-height:40px;display:flex;flex-direction:column;justify-content:center}.flink small{color:var(--soft);font-weight:400;font-size:12px}
+.fadd{display:flex;gap:8px;flex-wrap:wrap}.fadd select{flex:1 1 140px;width:auto}.fadd label{display:inline-flex;align-items:center}
+.empty{color:var(--soft);font-size:14px;padding:4px 0 10px}
+</style>
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{flex:1;max-width:150px;min-height:62px;border:0;background:transparent;cursor:pointer;color:var(--soft);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav.tabs button.on{color:var(--sea);font-weight:700}
+@media (prefers-color-scheme:dark){nav.tabs button.on{color:var(--sea)}.btn:not(.ghost){color:#14162a}}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M4 13H2m20 0h-2M5.6 6.6 7 8m11.4-1.4L17 8M3 19h18"/></svg>Aujourd'hui</button>
+  <button data-v="week"><svg viewBox="0 0 24 24"><polygon points="12,3 21,10 17.5,20 6.5,20 3,10"/><polygon points="12,8 16,11 14.5,16 9.5,16 8,11"/></svg>Semaine</button>
+  <button data-v="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Objectifs</button>
+  <button data-v="refuge"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M12 17s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8C15 15.2 12 17 12 17z"/></svg>Refuge</button>
+</nav>
+
+<script>
+function showErr(m){try{var b=document.getElementById('err');if(!b){b=document.createElement('pre');b.id='err';b.style.cssText='white-space:pre-wrap;margin:16px;padding:14px;border-radius:12px;background:#ffe9e6;color:#8a1c12;font:13px/1.4 monospace';document.querySelector('main').prepend(b)}b.textContent='Oups, une erreur est survenue. Envoie une capture de ce message :\n\n'+m}catch(e){}}
+window.addEventListener('error',function(e){showErr((e.message||'')+' (ligne '+(e.lineno||'?')+')')});
+window.addEventListener('unhandledrejection',function(e){showErr('Promesse : '+((e.reason&&e.reason.message)||e.reason))});
+(function(){'use strict';
+const DOMS=[
+ {k:'sport',n:'Sport',c:'var(--sport)',ideas:['20 min de marche','10 pompes, 20 squats','Étirements 10 min','Courir 15 min','Monter les escaliers','Une séance de gainage']},
+ {k:'spi',n:'Spirituel',c:'var(--spi)',ideas:['Prier 10 min','Lire un chapitre de la Bible','5 min de silence devant Dieu','Écrire une prière','Méditer le verset du jour','Écouter une louange']},
+ {k:'rel',n:'Relationnel',c:'var(--rel)',ideas:['Appeler un proche','Envoyer un message gentil','Prendre des nouvelles de quelqu\'un','Dire merci à quelqu\'un','Écouter sans conseiller','Prier pour une personne']},
+ {k:'cre',n:'Créatif',c:'var(--cre)',ideas:['Noter 3 idées','Avancer 20 min sur un projet','Apprendre une chose nouvelle','Ranger mon espace de création','Écrire une page']},
+ {k:'art',n:'Artistique',c:'var(--art)',ideas:['Dessiner 15 min','Chanter ou jouer un morceau','Photographier quelque chose de beau','Écouter un album en entier','Écrire quelques vers']}];
+const MOODS=['Lourd','Bas','Neutre','Bien','Lumineux'];
+/* Versets : Louis Segond 1910 (domaine public) */
+const V=[
+['Lamentations 3.22-23',"Les bontés de l'Éternel ne sont pas épuisées, Ses compassions ne sont pas à leur terme; Elles se renouvellent chaque matin. Oh! que ta fidélité est grande!","Qu'est-ce que tu peux recommencer à neuf aujourd'hui ?"],
+['Psaume 23.1',"L'Éternel est mon berger: je ne manquerai de rien.","De quoi as-tu vraiment besoin aujourd'hui, et de quoi peux-tu te passer ?"],
+['Jean 8.12',"Jésus leur parla de nouveau, et dit: Je suis la lumière du monde; celui qui me suit ne marchera pas dans les ténèbres, mais il aura la lumière de la vie.","Où as-tu besoin de lumière dans ta vie en ce moment ?"],
+['Philippiens 4.13',"Je puis tout par celui qui me fortifie.","Quelle chose difficile vas-tu oser faire aujourd'hui ?"],
+['Matthieu 11.28',"Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.","Quel poids veux-tu déposer devant Dieu ce matin ?"],
+['Jean 14.27',"Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre cœur ne se trouble point, et ne s'alarme point.","Qu'est-ce qui trouble ton cœur, et que peux-tu en confier ?"],
+['Ésaïe 41.10',"Ne crains rien, car je suis avec toi; Ne promène pas des regards inquiets, car je suis ton Dieu; Je te fortifie, je viens à ton secours, Je te soutiens de ma droite triomphante.","De quelle peur aimerais-tu être libérée aujourd'hui ?"],
+['Proverbes 3.5-6',"Confie-toi en l'Éternel de tout ton cœur, Et ne t'appuie pas sur ta sagesse; Reconnais-le dans toutes tes voies, Et il aplanira tes sentiers.","Quelle décision veux-tu remettre entre ses mains ?"],
+['Psaume 46.11',"Arrêtez, et sachez que je suis Dieu: Je domine sur les nations, je domine sur la terre.","Quand vas-tu t'arrêter quelques minutes aujourd'hui, en silence ?"],
+['Psaume 118.24',"C'est ici la journée que l'Éternel a faite: Qu'elle soit pour nous un sujet d'allégresse et de joie!","Qu'est-ce qui pourrait rendre cette journée joyeuse ?"],
+['Romains 8.28',"Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu, de ceux qui sont appelés selon son dessein.","Quelle difficulté passée t'a finalement fait grandir ?"],
+['1 Corinthiens 13.4',"La charité est patiente, elle est pleine de bonté; la charité n'est point envieuse; la charité ne se vante point, elle ne s'enfle point d'orgueil…","Envers qui peux-tu être patiente aujourd'hui ?"],
+['Jérémie 29.11',"Car je connais les projets que j'ai formés sur vous, dit l'Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l'espérance.","À quoi ressemble l'avenir que tu espères ?"],
+['Psaume 119.105',"Ta parole est une lampe à mes pieds, Et une lumière sur mon sentier.","Quel est le prochain petit pas, juste devant toi ?"],
+['Matthieu 6.34',"Ne vous inquiétez donc pas du lendemain; car le lendemain aura soin de lui-même. A chaque jour suffit sa peine.","Sur quoi veux-tu te concentrer aujourd'hui, seulement aujourd'hui ?"],
+['Philippiens 4.6-7',"Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces. Et la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées en Jésus-Christ.","Quel besoin veux-tu présenter à Dieu, et pour quoi dis-tu merci ?"],
+['Galates 6.9',"Ne nous lassons pas de faire le bien; car nous moissonnerons au temps convenable, si nous ne nous relâchons pas.","Dans quel effort as-tu envie de persévérer ?"],
+['Colossiens 3.23',"Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes…","Quelle tâche ordinaire peux-tu faire de bon cœur aujourd'hui ?"],
+['1 Corinthiens 6.19',"Ne savez-vous pas que votre corps est le temple du Saint-Esprit qui est en vous, que vous avez reçu de Dieu, et que vous ne vous appartenez point à vous-mêmes?","Comment vas-tu prendre soin de ton corps aujourd'hui ?"],
+['Ecclésiaste 3.1',"Il y a un temps pour tout, un temps pour toute chose sous les cieux…","De quel temps as-tu besoin en ce moment : agir, ou te reposer ?"],
+['Psaume 34.19',"L'Éternel est près de ceux qui ont le cœur brisé, Et il sauve ceux qui ont l'esprit dans l'abattement.","Qu'est-ce qui pèse sur ton cœur, et à qui peux-tu en parler ?"],
+['Ésaïe 40.31',"Mais ceux qui se confient en l'Éternel renouvellent leur force. Ils prennent le vol comme les aigles; Ils courent, et ne se lassent point, Ils marchent, et ne se fatiguent point.","D'où viendra ta force aujourd'hui ?"],
+['Psaume 27.1',"L'Éternel est ma lumière et mon salut: De qui aurais-je crainte? L'Éternel est le soutien de ma vie: De qui aurais-je peur?","Qu'est-ce que tu ferais aujourd'hui si tu n'avais pas peur ?"],
+['2 Timothée 1.7',"Car ce n'est pas un esprit de timidité que Dieu nous a donné, mais un esprit de force, d'amour et de sagesse.","Où as-tu besoin de force, d'amour ou de sagesse aujourd'hui ?"],
+['Ecclésiaste 4.9-10',"Deux valent mieux qu'un, parce qu'ils retirent un bon salaire de leur travail. Car, s'ils tombent, l'un relève son compagnon; mais malheur à celui qui est seul et qui tombe, sans avoir un second pour le relever!","Qui t'aide à te relever, et qui pourrais-tu relever ?"],
+['Romains 12.2',"Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l'intelligence, afin que vous discerniez quelle est la volonté de Dieu, ce qui est bon, agréable et parfait.","Quelle pensée aimerais-tu renouveler ?"],
+['Psaume 139.14',"Je te loue de ce que je suis une créature si merveilleuse. Tes œuvres sont admirables, Et mon âme le reconnaît bien.","Quelle qualité en toi peux-tu reconnaître aujourd'hui ?"],
+['Éphésiens 2.10',"Car nous sommes son ouvrage, ayant été créés en Jésus-Christ pour de bonnes œuvres, que Dieu a préparées d'avance, afin que nous les pratiquions.","Quel bien es-tu appelée à faire aujourd'hui ?"],
+['Psaume 96.1',"Chantez à l'Éternel un cantique nouveau! Chantez à l'Éternel, vous tous, habitants de la terre!","Quelle chose nouvelle peux-tu créer aujourd'hui ?"],
+['1 Thessaloniciens 5.16-18',"Soyez toujours joyeux. Priez sans cesse. Rendez grâces en toutes choses, car c'est à votre égard la volonté de Dieu en Jésus-Christ.","Quelles sont trois choses pour lesquelles tu dis merci ce matin ?"],
+['Jacques 1.5',"Si quelqu'un d'entre vous manque de sagesse, qu'il la demande à Dieu, qui donne à tous simplement et sans reproche, et elle lui sera donnée.","Sur quelle question as-tu besoin de sagesse ?"],
+['Matthieu 5.14',"Vous êtes la lumière du monde.","Comment peux-tu éclairer la journée de quelqu'un ?"],
+['Jean 15.12',"C'est ici mon commandement: Aimez-vous les uns les autres, comme je vous ai aimés.","Quel geste d'amour concret peux-tu poser aujourd'hui ?"],
+['Éphésiens 4.32',"Soyez bons les uns envers les autres, compatissants, vous pardonnant réciproquement, comme Dieu vous a pardonné en Christ.","Y a-t-il quelqu'un à qui tu as besoin de pardonner ?"],
+['1 Corinthiens 9.24',"Ne savez-vous pas que ceux qui courent dans le stade courent tous, mais qu'un seul remporte le prix? Courez de manière à le remporter.","Pour quel objectif veux-tu courir avec cœur ?"],
+['Psaume 37.5',"Recommande ton sort à l'Éternel, Mets en lui ta confiance, et il agira.","Qu'est-ce que tu peux arrêter de porter seule ?"],
+['Michée 6.8',"On t'a fait connaître, ô homme, ce qui est bien; Et ce que l'Éternel demande de toi, C'est que tu pratiques la justice, Que tu aimes la miséricorde, Et que tu marches humblement avec ton Dieu.","Comment marcher humblement aujourd'hui ?"],
+['Psaume 62.2',"Oui, c'est en Dieu que mon âme se confie; De lui vient mon salut.","Sur quoi ton âme peut-elle se reposer aujourd'hui ?"],
+['Néhémie 8.10',"…ne vous affligez pas, car la joie de l'Éternel sera votre force.","Où vas-tu chercher la joie aujourd'hui ?"],
+['Romains 15.13',"Que le Dieu de l'espérance vous remplisse de toute joie et de toute paix dans la foi, pour que vous abondiez en espérance, par la puissance du Saint-Esprit!","Qu'est-ce qui te donne de l'espérance en ce moment ?"],
+['Psaume 30.6',"Car sa colère dure un instant, Mais sa grâce toute la vie; Le soir arrivent les pleurs, Et le matin l'allégresse.","Qu'est-ce qui s'est apaisé depuis hier ?"],
+['Jean 16.33',"Je vous ai dit ces choses, afin que vous ayez la paix en moi. Vous aurez des tribulations dans le monde; mais prenez courage, j'ai vaincu le monde.","Quel combat traverses-tu, et où trouves-tu du courage ?"],
+['2 Corinthiens 5.17',"Si quelqu'un est en Christ, il est une nouvelle créature. Les choses anciennes sont passées; voici, toutes choses sont devenues nouvelles.","Qu'est-ce que tu laisses derrière toi aujourd'hui ?"],
+['Matthieu 7.7',"Demandez, et l'on vous donnera; cherchez, et vous trouverez; frappez, et l'on vous ouvrira.","Qu'est-ce que tu n'as pas encore osé demander ?"],
+['Psaume 16.11',"Tu me feras connaître le sentier de la vie; Il y a d'abondantes joies devant ta face, Des délices éternelles à ta droite.","Quel chemin sens-tu à prendre en ce moment ?"],
+['Jean 1.5',"La lumière luit dans les ténèbres, et les ténèbres ne l'ont point reçue.","Quelle petite lumière vois-tu, même dans ce qui est sombre ?"],
+['Psaume 42.12',"Pourquoi t'abats-tu, mon âme, et gémis-tu au dedans de moi? Espère en Dieu, car je le louerai encore; Il est mon salut et mon Dieu.","Que dirais-tu à ton âme si elle est abattue ?"],
+['Psaume 121.1-2',"Je lève mes yeux vers les montagnes... D'où me viendra le secours? Le secours me vient de l'Éternel, Qui a fait les cieux et la terre.","Vers qui lèves-tu les yeux quand tu as besoin d'aide ?"],
+['Marc 1.35',"Vers le matin, pendant qu'il faisait encore très sombre, il se leva, et sortit pour aller dans un lieu désert, où il pria.","Où est ton « lieu désert », ton coin de prière ?"],
+['Psaume 5.4',"Éternel! le matin tu entends ma voix; Le matin je me tourne vers toi, et je regarde.","Qu'est-ce que tu veux lui dire ce matin ?"],
+['1 Pierre 5.7',"et déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.","Quel souci peux-tu lui confier maintenant ?"],
+['Proverbes 4.23',"Garde ton cœur plus que toute autre chose, Car de lui viennent les sources de la vie.","Qu'est-ce qui nourrit ton cœur, et qu'est-ce qui l'abîme ?"],
+['Romains 12.12',"Réjouissez-vous en espérance. Soyez patients dans l'affliction. Persévérez dans la prière.","Dans quoi as-tu besoin de patience en ce moment ?"],
+['Hébreux 11.1',"Or la foi est une ferme assurance des choses qu'on espère, une démonstration de celles qu'on ne voit pas.","Qu'est-ce que tu espères sans le voir encore ?"],
+['Galates 5.22',"Mais le fruit de l'Esprit, c'est l'amour, la joie, la paix, la patience, la bonté, la bénignité, la fidélité, la douceur, la tempérance…","Quel fruit aimerais-tu voir grandir en toi ?"]];
+
+/* Tableaux : titre, artiste, date, lieu, anecdote, à regarder, question */
+const A=[
+['La Nuit étoilée','Vincent van Gogh','1889','Museum of Modern Art, New York',"Van Gogh l'a peinte à l'asile de Saint-Rémy-de-Provence. Il voyait ce ciel depuis sa fenêtre, mais le village a été en partie imaginé.","Le cyprès au premier plan, sombre et ondulant comme une flamme qui relie la terre au ciel.","Qu'est-ce qui te paraît plus beau la nuit que le jour ?"],
+['Le Retour du fils prodigue','Rembrandt','vers 1668','Musée de l\'Ermitage, Saint-Pétersbourg',"Rembrandt illustre la parabole racontée en Luc 15. C'est l'une de ses toutes dernières grandes œuvres.","Les deux mains du père posées sur le dos du fils : elles ne se ressemblent pas, l'une paraît plus large, l'autre plus fine.","Qui t'a accueillie sans condition, et qui pourrais-tu accueillir ainsi ?"],
+['La Vocation de saint Matthieu','Caravage','1599-1600','Église Saint-Louis-des-Français, Rome',"Le tableau est toujours dans la chapelle pour laquelle il a été peint, et on peut le voir gratuitement.","Le rayon de lumière qui entre par la droite et suit le geste de la main du Christ.","Quand t'es-tu sentie appelée, choisie, comme Matthieu ?"],
+['Impression, soleil levant','Claude Monet','1872','Musée Marmottan Monet, Paris',"Un critique s'est moqué de ce titre en 1874, et le mot « impressionnisme » est né de cette moquerie.","Le petit soleil orange : sur une photo en noir et blanc, il disparaît presque, car il a la même luminosité que le ciel.","Quelle critique as-tu reçue qui est finalement devenue une force ?"],
+['La Grande Vague de Kanagawa','Katsushika Hokusai','vers 1830-1831','Estampe ; plusieurs exemplaires, dont au Metropolitan Museum, New York',"Ce n'est pas une peinture unique mais une gravure sur bois, imprimée en de nombreux exemplaires.","Le mont Fuji, tout petit au loin, comme pris dans le creux de la vague.","Quelle « grande vague » te paraît énorme en ce moment, et à quoi ressemble-t-elle vue de loin ?"],
+['Les Nymphéas','Claude Monet','installés en 1927','Musée de l\'Orangerie, Paris',"Monet a offert ces immenses toiles à la France au lendemain de l'armistice de 1918, comme un monument à la paix.","L'absence d'horizon : on ne sait plus où finit l'eau et où commence le ciel.","Où trouves-tu ta paix intérieure ?"],
+['Le Radeau de La Méduse','Théodore Géricault','1818-1819','Musée du Louvre, Paris',"Géricault s'est inspiré d'un vrai naufrage de 1816 et a rencontré des survivants pour comprendre ce qu'ils avaient vécu.","Le minuscule bateau à l'horizon, vers lequel tout le radeau se tend.","Quel petit signe d'espoir t'aide à tenir ?"],
+['La Liberté guidant le peuple','Eugène Delacroix','1830','Musée du Louvre, Paris',"Le tableau célèbre les « Trois Glorieuses », la révolution de juillet 1830 à Paris.","Les tours de Notre-Dame, cachées dans la fumée à droite.","Pour quelle cause serais-tu prête à te lever ?"],
+['Les Tournesols','Vincent van Gogh','1888','National Gallery, Londres (une des versions)',"Van Gogh les a peints à Arles pour décorer la chambre de son ami Gauguin, qu'il attendait.","Les fleurs à tous les âges : certaines fraîches, d'autres déjà fanées.","Pour qui pourrais-tu préparer quelque chose de beau ?"],
+['La Joconde','Léonard de Vinci','vers 1503-1519','Musée du Louvre, Paris',"Elle a été volée en 1911 et n'a été retrouvée que deux ans plus tard, en Italie.","Le paysage derrière elle : l'horizon n'est pas à la même hauteur à gauche et à droite.","Qu'est-ce qui, chez toi, reste un mystère même pour tes proches ?"],
+['La Création d\'Adam','Michel-Ange','vers 1512','Chapelle Sixtine, Vatican',"Michel-Ange a peint tout le plafond de la chapelle entre 1508 et 1512, la tête renversée en arrière.","Les deux doigts qui ne se touchent pas tout à fait.","Qu'est-ce qui te donne le sentiment d'être vivante ?"],
+['La Cène','Léonard de Vinci','1495-1498','Santa Maria delle Grazie, Milan',"Léonard a peint sur un mur sec au lieu de la technique classique de la fresque, et l'œuvre a commencé à s'abîmer très vite.","Toutes les lignes du décor convergent vers la tête de Jésus, au centre.","Avec qui aimerais-tu partager un vrai repas cette semaine ?"],
+['Les Glaneuses','Jean-François Millet','1857','Musée d\'Orsay, Paris',"Millet montre trois femmes pauvres qui ramassent les épis oubliés après la moisson, un sujet qui a dérangé à l'époque.","Le contraste entre les femmes courbées au premier plan et l'abondance des meules au loin.","Quelles petites choses oubliées pourrais-tu « glaner » aujourd'hui ?"],
+['L\'Angélus','Jean-François Millet','1857-1859','Musée d\'Orsay, Paris',"Un couple de paysans s'arrête de travailler pour prier quand sonne la cloche de l'église.","Le clocher minuscule à l'horizon, d'où vient la cloche.","Quel moment de ta journée pourrais-tu consacrer à une pause de prière ?"],
+['Un dimanche après-midi à l\'île de la Grande Jatte','Georges Seurat','1884-1886','Art Institute of Chicago',"Seurat l'a peint avec des milliers de petits points de couleur pure, qui se mélangent dans l'œil de celui qui regarde.","Le singe tenu en laisse par la dame à droite.","Quels petits gestes répétés finissent par former quelque chose de grand dans ta vie ?"],
+['Le Déjeuner des canotiers','Pierre-Auguste Renoir','1880-1881','Phillips Collection, Washington',"Renoir a peint ses amis. La jeune femme au petit chien, à gauche, deviendra sa femme.","Les reflets de lumière sur les verres et les bouteilles de la table.","Avec quels amis aimerais-tu passer un après-midi comme celui-ci ?"],
+['Les Ménines','Diego Velázquez','1656','Musée du Prado, Madrid',"Velázquez s'est peint lui-même dans le tableau, en train de peindre, pinceau à la main.","Le miroir du fond, où apparaissent le roi et la reine, placés là où se tient le spectateur.","Si tu te regardais de l'extérieur aujourd'hui, que verrais-tu ?"],
+['Les Époux Arnolfini','Jan van Eyck','1434','National Gallery, Londres',"Au-dessus du miroir, le peintre a écrit en latin « Jan van Eyck était ici. 1434 ».","Le miroir rond du fond, qui reflète deux personnes de plus dans la pièce.","Quel témoin aimerais-tu avoir dans les moments importants de ta vie ?"],
+['La Naissance de Vénus','Sandro Botticelli','vers 1484-1486','Galerie des Offices, Florence',"Botticelli l'a peinte sur toile à une époque où l'on peignait surtout sur bois.","Les roses qui tombent du ciel autour des personnages qui soufflent le vent.","Qu'est-ce qui est en train de naître en toi ?"],
+['Le Baiser','Gustav Klimt','1907-1908','Galerie du Belvédère, Vienne',"Klimt a utilisé de vraies feuilles d'or, une technique qui rappelle les icônes et les mosaïques.","Les motifs du vêtement : rectangles pour lui, cercles et fleurs pour elle.","Comment montres-tu ta tendresse aux personnes que tu aimes ?"],
+['Le Voyageur contemplant une mer de nuages','Caspar David Friedrich','vers 1818','Kunsthalle de Hambourg',"Friedrich peint souvent des personnages de dos, pour que l'on regarde le paysage avec eux.","On ne voit jamais le visage du voyageur : à toi d'imaginer ce qu'il ressent.","Si tu étais au sommet d'une montagne aujourd'hui, que regarderais-tu ?"],
+['La Lumière du monde','William Holman Hunt','1851-1853','Keble College, Oxford',"Le tableau illustre un verset de l'Apocalypse (3.20) : « Voici, je me tiens à la porte, et je frappe. »","La porte n'a pas de poignée à l'extérieur : elle ne peut s'ouvrir que de l'intérieur.","À quelle porte de ton cœur pourrais-tu ouvrir aujourd'hui ?"],
+['L\'Annonciation','Henry Ossawa Tanner','1898','Philadelphia Museum of Art',"Tanner, peintre afro-américain installé en France, représente l'ange comme une simple colonne de lumière.","Le visage de Marie, jeune et pensif, sans auréole.","Quelle nouvelle aurais-tu du mal à accueillir, et comment l'accueillerais-tu ?"],
+['Les Coquelicots','Claude Monet','1873','Musée d\'Orsay, Paris',"Monet a peint sa femme Camille et leur fils Jean deux fois dans le même tableau : en haut et en bas de la colline.","Les coquelicots : ce sont de simples taches de rouge, presque plus grandes que nature.","Quelle balade simple pourrait te faire du bien cette semaine ?"],
+['Bal du moulin de la Galette','Pierre-Auguste Renoir','1876','Musée d\'Orsay, Paris',"Renoir a peint cette fête populaire de Montmartre en plein air, en transportant la grande toile sur place.","Les taches de soleil qui passent à travers les feuilles et tombent sur les vêtements.","Quand as-tu dansé pour la dernière fois ?"],
+['Pluie, vapeur et vitesse','William Turner','1844','National Gallery, Londres',"Turner peint l'un des premiers trains à vapeur, à une époque où cette vitesse impressionnait tout le monde.","Le petit lièvre qui court devant la locomotive, presque invisible.","Qu'est-ce qui va trop vite dans ta vie en ce moment ?"],
+['La Ronde de nuit','Rembrandt','1642','Rijksmuseum, Amsterdam',"La scène se passe en réalité de jour : c'est le vernis, assombri avec le temps, qui lui a donné ce nom.","La petite fille lumineuse au milieu des soldats.","Qu'est-ce qui paraît sombre chez toi, mais qui est peut-être juste couvert d'une couche à enlever ?"],
+['Chasseurs dans la neige','Pieter Bruegel l\'Ancien','1565','Kunsthistorisches Museum, Vienne',"Il fait partie d'une série sur les saisons de l'année.","Les petits personnages qui patinent sur les étangs gelés, au loin.","Quelle saison traverses-tu intérieurement en ce moment ?"],
+['Autoportrait en allégorie de la Peinture','Artemisia Gentileschi','vers 1638-1639','Royal Collection, Royaume-Uni',"Artemisia s'est représentée elle-même comme la personnification de la Peinture, ce que ses collègues masculins ne pouvaient pas faire.","Sa main levée qui tient le pinceau, en plein mouvement.","Comment te représenterais-tu en train de faire ce que tu aimes ?"],
+['Madame Vigée Le Brun et sa fille','Élisabeth Vigée Le Brun','1786','Musée du Louvre, Paris',"Son sourire qui laisse voir les dents a fait scandale au Salon : cela ne se faisait pas en peinture.","Les deux visages joue contre joue, et le regard tourné vers nous.","Qui te fait sourire vraiment, sans retenue ?"],
+['L\'École d\'Athènes','Raphaël','1509-1511','Musées du Vatican',"Raphaël aurait donné au philosophe Platon les traits de Léonard de Vinci.","Le personnage accoudé seul sur les marches au premier plan, perdu dans ses pensées.","Quelle question te trotte dans la tête en ce moment ?"],
+['La Madeleine à la veilleuse','Georges de La Tour','vers 1640-1645','Musée du Louvre, Paris',"Toute la scène est éclairée par une seule petite flamme de bougie.","La flamme qui se reflète à peine, et le crâne posé sur les genoux.","Qu'est-ce qui éclaire tes nuits les plus calmes ?"],
+['D\'où venons-nous ? Que sommes-nous ? Où allons-nous ?','Paul Gauguin','1897-1898','Museum of Fine Arts, Boston',"Gauguin l'a peint à Tahiti. Dix ans plus tôt, en 1887, il avait séjourné en Martinique.","Le tableau se lit de droite à gauche : de la naissance, à droite, à la vieillesse, à gauche.","Et toi : d'où viens-tu, qui es-tu, où vas-tu ?"],
+['Boulevard Montmartre, effet de nuit','Camille Pissarro','1897','National Gallery, Londres',"Pissarro, un des pères de l'impressionnisme, est né aux Antilles, sur l'île de Saint-Thomas.","Les reflets des lumières sur le pavé mouillé.","Quelles racines portes-tu, même loin de chez toi ?"],
+['Les Raboteurs de parquet','Gustave Caillebotte','1875','Musée d\'Orsay, Paris',"Refusé au Salon officiel, car on trouvait vulgaire de peindre des ouvriers au travail.","Les copeaux de bois en spirale sur le sol et le verre de vin posé près d'eux.","Quel travail discret mérite d'être regardé avec respect autour de toi ?"],
+['Les Dix plus grands','Hilma af Klint','1907','Moderna Museet, Stockholm',"Elle peignait l'abstraction avant les peintres qu'on cite habituellement, et a demandé qu'on attende longtemps après sa mort pour montrer ces œuvres.","Les formes rondes et les couleurs douces qui évoquent les âges de la vie.","Quel projet portes-tu, même si personne ne le comprend encore ?"],
+['La Cathédrale de Rouen (série)','Claude Monet','1892-1894','Musée d\'Orsay, Paris (plusieurs versions)',"Monet a peint la même façade plus de trente fois, à différentes heures et sous différentes lumières.","Comparer deux versions : la pierre change de couleur selon l'heure.","Comment la même situation peut-elle changer selon la lumière où tu la regardes ?"],
+['Champ de blé aux corbeaux','Vincent van Gogh','1890','Van Gogh Museum, Amsterdam',"C'est l'un des tableaux de ses dernières semaines à Auvers-sur-Oise.","Les trois chemins qui partent dans des directions différentes.","Devant quel choix de chemin te trouves-tu ?"],
+['L\'Annonciation','Fra Angelico','vers 1440-1445','Couvent San Marco, Florence',"Fra Angelico était un moine. Il peignait les murs de son couvent pour aider ses frères à prier.","Le silence : l'ange et Marie se penchent l'un vers l'autre, sans aucun geste brusque.","Où peux-tu trouver un peu de silence aujourd'hui ?"],
+['Végétation tropicale','Paul Gauguin','1887','National Galleries of Scotland, Édimbourg',"Gauguin l'a peint en Martinique, près du Carbet, où il a vécu quelques mois en 1887.","La mer et l'horizon tout au fond, derrière la végétation luxuriante.","Qu'est-ce que tu trouves beau autour de toi et que tu ne regardes plus ?"]];
+const artFor=k=>A[(Math.round(parse(k)/864e5)*7+3)%A.length];
+const wiki=a=>'https://fr.wikipedia.org/w/index.php?search='+encodeURIComponent(a[0]+' '+a[1]);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>{const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const uidGen=()=>Math.random().toString(36).slice(2,10);
+const todayS=()=>iso(new Date());
+
+let S={profile:{goals:[],refuge:{raisons:[],versets:[],prieres:[],victoires:[]}},days:{},weeks:{}};
+let cur=todayS(),view='today',gFilter='all';
+const LS='phare-v1';
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.profile)S=c}catch(e){}
+const fixProfile=()=>{const p=S.profile;p.goals=p.goals||[];p.files=p.files||[];p.refuge=Object.assign({raisons:[],versets:[],prieres:[],victoires:[],tableaux:[]},p.refuge||{})};fixProfile();
+
+const day=k=>S.days[k]||(S.days[k]={intention:'',answer:'',actions:{},mood:null,good:'',letgo:''});
+const week=k=>S.weeks[k]||(S.weeks[k]={scores:{},note:''});
+const verseFor=k=>V[Math.round(parse(k)/864e5)%V.length];
+const hasContent=d=>d&&(d.intention||d.answer||d.good||d.letgo||d.mood!=null||Object.values(d.actions||{}).some(a=>a.t||a.done));
+
+/* ---------- stockage ---------- */
+let db=null,uid=null,base=null;const timers={},busy={},again={};
+const setSync=t=>{const el=$('#sync');if(el)el.textContent=t};
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const bodyOf=k=>k==='profile'?S.profile:k[0]==='d'?S.days[k.slice(2)]:S.weeks[k.slice(2)];
+function save(k,now){local();clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),now?0:700)}
+async function flush(k){
+  if(!db||!base)return;
+  if(busy[k]){again[k]=true;return}
+  busy[k]=true;
+  try{await db.collection(base).doc(k).set(JSON.parse(JSON.stringify(bodyOf(k)||{})));setSync('Enregistré')}
+  catch(e){setSync(e&&e.code==='quota_exceeded'?'Espace plein':'Enregistré sur cet appareil')}
+  busy[k]=false;if(again[k]){again[k]=false;flush(k)}
+}
+/* ---------- Aujourd'hui ---------- */
+function renderToday(){
+  const d=day(cur),[ref,txt,q]=verseFor(cur),isToday=cur===todayS();
+  const kept=S.profile.refuge.versets.some(v=>v.ref===ref);
+  const dt=parse(cur).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const pres=Object.keys(S.days).filter(k=>hasContent(S.days[k])).length;
+  const doneN=DOMS.filter(m=>d.actions[m.k]?.done).length;
+  $('#v-today').innerHTML=`
+  <div class="day-nav"><button data-nav="-1" aria-label="Jour précédent">‹</button><b>${isToday?'Aujourd\'hui · ':''}${esc(dt)}</b><button data-nav="1" aria-label="Jour suivant" ${isToday?'disabled style="opacity:.3"':''}>›</button></div>
+  ${gardenHTML(pres)}
+  <div class="card verse">
+    <button class="btn ghost keep" id="keep">${kept?'Gardé ✓':'Garder'}</button>
+    <span class="muted">La Parole du jour</span>
+    <blockquote>${esc(txt)}</blockquote><cite>${esc(ref)} · Louis Segond 1910</cite>
+    <p class="q">${esc(q)}</p>
+    <textarea data-f="answer" placeholder="Écris ce qui te vient…">${esc(d.answer)}</textarea>
+    <label class="f" for="int">Mon intention pour la journée</label>
+    <input type="text" id="int" data-f="intention" value="${esc(d.intention)}" placeholder="Ex. : rester douce avec moi-même">
+  </div>
+  ${artHTML(cur)}
+  <div class="card">
+    <h3>Un petit pas par domaine</h3><p class="muted" style="margin:-4px 0 12px">${doneN} sur 5. Un seul suffit pour une bonne journée.</p>
+    <div class="acts">${DOMS.map(m=>{const a=d.actions[m.k]||{};return `<div class="act" style="--c:${m.c}">
+      <button class="chk ${a.done?'on':''}" data-chk="${m.k}" aria-label="Fait : ${m.n}">${a.done?'✓':''}</button>
+      <div><span class="lab">${m.n}</span><input type="text" data-act="${m.k}" value="${esc(a.t||'')}" placeholder="${esc(m.ideas[0])}"></div>
+      <button class="idea" data-idea="${m.k}" aria-label="Une idée pour ${m.n}">Idée</button></div>`}).join('')}</div>
+  </div>
+  <div class="card">
+    <h3>Le bilan du soir</h3>
+    <div class="moods">${MOODS.map((m,i)=>`<button class="mood ${d.mood===i?'on':''}" data-mood="${i}">${m}</button>`).join('')}</div>
+    <label class="f">Ce qui s'est bien passé</label><textarea data-f="good" placeholder="Même tout petit, ça compte.">${esc(d.good)}</textarea>
+    <label class="f">Ce que je lâche pour aujourd'hui</label><textarea data-f="letgo" placeholder="Ce qui n'a pas marché, je le dépose.">${esc(d.letgo)}</textarea>
+  </div>`;
+}
+
+function artHTML(k){
+  const a=artFor(k),kept=(S.profile.refuge.tableaux||[]).includes(a[0]+'|'+a[1]);
+  return `<div class="card art"><span class="muted">Le tableau du jour</span>
+  <div class="cartel"><b>${esc(a[0])}</b><span>${esc(a[1])}, ${esc(a[2])}</span><small>${esc(a[3])}</small></div>
+  <p><strong>Le savais-tu ?</strong> ${esc(a[4])}</p>
+  <p><strong>Regarde bien :</strong> ${esc(a[5])}</p>
+  <p class="q">${esc(a[6])}</p>
+  <div class="acts2"><a class="btn" href="${wiki(a)}" target="_blank" rel="noopener">Voir le tableau</a><button class="btn ghost" id="keepart">${kept?'Gardé ✓':'Garder'}</button></div></div>`;
+}
+
+/* ---------- L'arbre : progression ---------- */
+const STAGES=[[0,'Une graine'],[4,'Une pousse'],[12,'Un jeune plant'],[25,'Un arbuste'],[45,'Un jeune arbre'],[75,'Un arbre'],[115,'Un arbre en fleurs'],[170,'Un arbre de vie']];
+function points(){
+  let t=0;const per={};DOMS.forEach(m=>per[m.k]=0);
+  for(const k in S.days){const d=S.days[k]||{};if(d.answer)t++;if(d.mood!=null||d.good||d.letgo)t++;for(const m of DOMS)if(d.actions&&d.actions[m.k]&&d.actions[m.k].done){t++;per[m.k]++}}
+  for(const k in S.weeks)if(Object.keys(S.weeks[k].scores||{}).length)t+=2;
+  for(const g of S.profile.goals)for(const s of g.steps)if(s.done){t+=2;if(g.dom in per)per[g.dom]++}
+  const R=S.profile.refuge;t+=R.victoires.length+R.prieres.filter(p=>p.done).length;
+  let st=0;STAGES.forEach(([n],i)=>{if(t>=n)st=i});return{t,per,st};
+}
+const FP=Array.from({length:30},(_,i)=>{const r=Math.sqrt((i+.5)/30)*46,a=i*2.39996;return[Math.cos(a)*r*1.25,Math.sin(a)*r*.85]});
+function treeSVG(st,per){
+  let s=`<path d="M0 200 Q150 172 300 200 V230 H0Z" fill="#6aa86f"/><path d="M0 212 Q150 190 300 212 V230 H0Z" fill="#4f9159"/>`;
+  if(st===0)return s+`<g class="${GROW}"><ellipse cx="150" cy="190" rx="10" ry="6.5" fill="#8a5a36"/><path d="M151 184 q2 -8 9 -10" stroke="#57b26d" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`;
+  if(st<=2){const h=st===1?34:62;let g=`<path d="M150 192 C147 ${192-h/2} 153 ${192-h/2} 150 ${192-h}" stroke="#3f8f52" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    const L=st===1?[[192-h,1]]:[[192-h,1],[192-h*.55,-1],[192-h*.3,1]];
+    L.forEach(([y,d],i)=>{g+=`<ellipse cx="${150+d*14}" cy="${y+4}" rx="15" ry="7" fill="${i?'#3f9b5a':'#57b26d'}" transform="rotate(${d*-28} ${150+d*14} ${y+4})"/><ellipse cx="${150-d*13}" cy="${y+8}" rx="12" ry="6" fill="#2f7f4a" transform="rotate(${d*26} ${150-d*13} ${y+8})"/>`});
+    return s+`<g class="${GROW}">${g}</g>`;}
+  const sc=[0,0,0,.6,.75,.88,.96,1.06][st],th=34+52*sc,cy=196-th-26*sc;
+  let g=`<path d="M${150-9*sc} 196 Q${150-5*sc} ${196-th*.5} ${150-3*sc} ${196-th} H${150+3*sc} Q${150+5*sc} ${196-th*.5} ${150+9*sc} 196Z" fill="#7a4e2e"/>`;
+  if(st>=5)g+=`<path d="M150 ${196-th*.6} q-18 -10 -26 -24 M150 ${196-th*.7} q16 -8 24 -22" stroke="#7a4e2e" stroke-width="${5*sc}" fill="none" stroke-linecap="round"/>`;
+  const C=[[0,6,50,'#2f7f4a'],[-40,16,36,'#3f8f52'],[40,16,36,'#3f8f52'],[-22,-24,34,'#3f9b5a'],[24,-22,34,'#3f9b5a'],[0,-6,34,'#57b26d'],[-6,-30,20,'#6cc07f']];
+  C.forEach(([x,y,r,c])=>{g+=`<circle cx="${150+x*sc}" cy="${cy+y*sc}" r="${r*sc}" fill="${c}"/>`});
+  if(st>=6)FP.slice(0,14).forEach(([x,y],i)=>{g+=`<circle cx="${150+(x+7)*sc}" cy="${cy+(y-5)*sc}" r="3" fill="${i%2?'#ffffff':'#ffd6e2'}" opacity=".9"/>`});
+  const per2=DOMS.map(m=>({c:m.c,n:Math.min([0,0,0,0,1,2,4,6][st],Math.ceil((per[m.k]||0)/3))}));let i=0,left=true;
+  while(left&&i<FP.length){left=false;for(const p of per2)if(p.n>0&&i<FP.length){p.n--;left=true;const[x,y]=FP[i++];g+=`<circle cx="${150+x*sc}" cy="${cy+y*sc}" r="${4.5+sc*1.5}" fill="${p.c}" stroke="#fff" stroke-width="1.5"/>`}}
+  return s+`<g class="${GROW}">${g}</g>`;
+}
+function gardenHTML(pres){
+  const{t,per,st}=points(),next=STAGES[st+1],prev=STAGES[st][0];
+  const pct=next?Math.round((t-prev)/(next[0]-prev)*100):100;
+  return `<div class="card garden"><svg viewBox="0 0 300 220" role="img" aria-label="${esc(STAGES[st][1])}"><g filter="url(#brush2)">${treeSVG(st,per)}</g></svg>
+  <div class="info"><div class="stage">${STAGES[st][1]}</div>
+  <div class="lvl"><i style="width:${pct}%"></i></div>
+  <span class="muted">${t} goutte${t>1?'s':''} de lumière · ${next?`encore ${next[0]-t} pour « ${next[1].toLowerCase()} »`:'ton arbre est au sommet, continue de le nourrir'} · ${pres} jour${pres>1?'s':''} de présence</span>
+  <div class="fruits">${DOMS.map(m=>`<span style="--c:${m.c}">${m.n} ${per[m.k]}</span>`).join('')}</div></div></div>`;
+}
+let toastT,GROW='';
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200)}
+function checkGrowth(){const{st}=points(),seen=S.profile.seenStage??st;if(st>seen){GROW='grow';toast('Ton arbre a grandi : '+STAGES[st][1].toLowerCase()+' !')}if(st!==S.profile.seenStage){S.profile.seenStage=st;save('profile')}}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f&&view==='today'){day(cur)[t.dataset.f]=t.value;save('d-'+cur)}
+  else if(t.dataset.act){const d=day(cur);(d.actions[t.dataset.act]=d.actions[t.dataset.act]||{}).t=t.value;save('d-'+cur)}
+  else if(t.dataset.sc){const wk=monday(todayS()),w=week(wk);w.scores[t.dataset.sc]=+t.value;t.closest('.sl').querySelector('b').textContent=t.value;drawRadar();save('w-'+wk)}
+  else if(t.dataset.wnote!=null){const wk=monday(todayS());week(wk).note=t.value;save('w-'+wk)}
+});
+
+/* ---------- Semaine ---------- */
+function renderWeek(){
+  const wk=monday(todayS()),w=week(wk);
+  const past=Object.keys(S.weeks).filter(k=>k!==wk&&Object.keys(S.weeks[k].scores||{}).length).sort().reverse().slice(0,8);
+  const end=parse(addD(wk,6)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  $('#v-week').innerHTML=`<h2>Ma roue de vie</h2><p class="muted">Semaine du ${parse(wk).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} au ${end}. Note chaque domaine de 1 à 10, honnêtement et sans te juger.</p>
+  <div class="card"><div class="radar" id="radar"><svg id="rsvg" role="img" aria-label="Roue de vie de la semaine"></svg></div>
+  ${DOMS.map(m=>`<div class="sl" style="--c:${m.c}"><span>${m.n}</span><input type="range" min="1" max="10" value="${w.scores[m.k]||5}" data-sc="${m.k}" aria-label="${m.n}"><b>${w.scores[m.k]||'–'}</b></div>`).join('')}
+  <label class="f">Quel domaine veux-tu nourrir cette semaine, et comment ?</label><textarea data-wnote="1" placeholder="Ex. : le relationnel, appeler ma sœur et prendre un café avec une amie.">${esc(w.note)}</textarea></div>
+  <div class="card hist"><h3>Les semaines passées</h3>${past.length?past.map(k=>`<div class="wk"><span class="muted">${parse(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span><div class="bars">${DOMS.map(m=>`<i style="--c:${m.c};height:${(S.weeks[k].scores[m.k]||0)*10}%" title="${m.n} : ${S.weeks[k].scores[m.k]||'–'}"></i>`).join('')}</div></div>`).join(''):'<p class="empty">Ton historique apparaîtra ici dès la semaine prochaine.</p>'}</div>`;
+  drawRadar();
+}
+function drawRadar(){
+  const s=$('#rsvg');if(!s||!s.clientWidth)return;
+  const W=s.clientWidth,H=s.clientHeight,cx=W/2,cy=H/2+4,R=Math.min(W,H)/2-44,w=week(monday(todayS()));
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+  let g='';
+  for(const f of[.25,.5,.75,1])g+=`<polygon points="${DOMS.map((_,i)=>pt(i,R*f).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`;
+  const vals=DOMS.map(m=>w.scores[m.k]||0);
+  g+=`<polygon points="${vals.map((v,i)=>pt(i,R*v/10).join(',')).join(' ')}" fill="var(--sea)" fill-opacity=".18" stroke="var(--sea)" stroke-width="2"/>`;
+  DOMS.forEach((m,i)=>{const[x,y]=pt(i,R*(vals[i]||0)/10),[lx,ly]=pt(i,R+22);g+=(vals[i]?`<circle cx="${x}" cy="${y}" r="6" fill="${m.c}"/>`:"")+`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="13" font-weight="700" fill="${m.c}">${m.n}</text>`});
+  s.innerHTML=g;
+}
+const ro=new ResizeObserver(drawRadar);
+
+/* ---------- Objectifs ---------- */
+function renderGoals(){
+  const G=S.profile.goals.filter(g=>gFilter==='all'||g.dom===gFilter);
+  const dm=k=>DOMS.find(m=>m.k===k)||DOMS[0];
+  $('#v-goals').innerHTML=`<h2>Mes objectifs</h2><p class="muted">Un grand rêve, découpé en petites étapes faisables.</p>
+  <div class="chips"><button class="chip ${gFilter==='all'?'on':''}" data-gf="all">Tous</button>${DOMS.map(m=>`<button class="chip ${gFilter===m.k?'on':''}" style="--c:${m.c}" data-gf="${m.k}">${m.n}</button>`).join('')}</div>
+  ${G.length?G.map(g=>{const m=dm(g.dom),n=g.steps.length,ok=g.steps.filter(s=>s.done).length;return `<div class="card goal" style="--c:${m.c}">
+    <h3><span>${esc(g.title)}</span><button class="x" data-delg="${g.id}">Retirer</button></h3>
+    <span class="muted">${m.n} · ${ok}/${n} étape${n>1?'s':''}</span><div class="prog"><i style="width:${n?ok/n*100:0}%"></i></div>
+    ${g.steps.map((s,i)=>`<label class="step ${s.done?'ok':''}"><input type="checkbox" data-st="${g.id}:${i}" ${s.done?'checked':''}><span>${esc(s.t)}</span></label>`).join('')}
+    <form class="row" data-adds="${g.id}" style="margin-top:8px"><input type="text" placeholder="Ajouter une étape" aria-label="Nouvelle étape"><button class="btn ghost">+</button></form></div>`}).join(''):'<p class="empty" style="margin-top:14px">Pas encore d\'objectif ici. Commence par un seul.</p>'}
+  ${filesCard()}
+  <form class="card" id="addg"><h3>Nouvel objectif</h3>
+    <select id="gdom" aria-label="Domaine">${DOMS.map(m=>`<option value="${m.k}" ${gFilter===m.k?'selected':''}>${m.n}</option>`).join('')}</select>
+    <div class="row" style="margin-top:8px"><input type="text" id="gtit" placeholder="Ex. : lire tout l'évangile de Jean" aria-label="Objectif"><button class="btn">Ajouter</button></div></form>`;
+}
+
+/* ---------- Ressources (fichiers) ---------- */
+let idb=null;const URLS={};
+const fmtSize=n=>n<1048576?Math.max(1,Math.round(n/1024))+' Ko':(n/1048576).toFixed(1).replace('.',',')+' Mo';
+function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB absent'));const r=indexedDB.open('phare-fichiers',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idbDo(mode,fn){return new Promise((res,rej)=>{const tx=idb.transaction('f',mode),q=fn(tx.objectStore('f'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+const blobOf=r=>new Blob([r.buf],{type:r.type||'application/octet-stream'});
+async function loadFiles(){
+  try{idb=idb||await idbOpen();for(const f of S.profile.files){if(URLS[f.id])continue;const r=await idbDo('readonly',st=>st.get(f.id));if(r)URLS[f.id]=URL.createObjectURL(blobOf(r))}if(view==='goals')render()}
+  catch(e){idb=null}
+}
+async function addFiles(list,dom){
+  if(!idb){toast('Le stockage de fichiers est indisponible');return}
+  let n=0;
+  for(const file of list){
+    try{const id=uidGen(),buf=await file.arrayBuffer();await idbDo('readwrite',st=>st.put({buf,type:file.type},id));
+      URLS[id]=URL.createObjectURL(blobOf({buf,type:file.type}));
+      S.profile.files.unshift({id,dom,name:file.name,type:file.type,size:file.size,added:todayS()});n++}
+    catch(e){toast('Impossible d\'ajouter « '+file.name+' » (espace plein ?)')}
+  }
+  if(n){save('profile',1);render();toast(n>1?n+' fichiers ajoutés':'Fichier ajouté')}
+}
+function filesCard(){
+  const F=S.profile.files.filter(f=>gFilter==='all'||f.dom===gFilter),dm=k=>DOMS.find(m=>m.k===k)||DOMS[0];
+  return `<div class="card"><h3>Mes ressources</h3><p class="muted" style="margin-top:0">Tes programmes, PDF, images… Touche un fichier pour l'ouvrir. Les liens dans tes PDF restent cliquables.</p>
+  <ul class="list files">${F.length?F.map(f=>{const m=dm(f.dom),u=URLS[f.id];return `<li><span class="ftag" style="--c:${m.c}">${m.n}</span>${u?`<a class="flink" href="${u}" target="_blank" rel="noopener">${esc(f.name)}<small>${fmtSize(f.size)}</small></a>`:`<span class="flink">${esc(f.name)}<small>Chargement…</small></span>`}<button class="x" data-delf="${f.id}">Retirer</button></li>`}).join(''):'<li class="empty">Aucun fichier pour l\'instant.</li>'}</ul>
+  <div class="fadd"><select id="fdom" aria-label="Domaine du fichier">${DOMS.map(m=>`<option value="${m.k}" ${gFilter===m.k?'selected':''}>${m.n}</option>`).join('')}</select><label class="btn" for="fadd">Ajouter un fichier</label><input type="file" id="fadd" multiple hidden></div></div>`;
+}
+const toB64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
+const fromB64=b=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
+
+/* ---------- Refuge ---------- */
+const RL=[['raisons','Mes raisons de continuer','Ex. : ma famille, mes rêves, la vie que Dieu m\'a donnée'],['prieres','Mes intentions de prière','Pour qui ou pour quoi veux-tu prier ?'],['victoires','Mes victoires','Même les petites : j\'ai tenu bon, j\'ai osé…']];
+function renderRefuge(){
+  const R=S.profile.refuge;
+  const list=(k,ph,title)=>`<div class="card"><h3>${title}</h3><ul class="list">${R[k].length?R[k].map((it,i)=>`<li>${k==='prieres'?`<input type="checkbox" data-pr="${i}" ${it.done?'checked':''} aria-label="Exaucée" style="width:22px;height:22px;margin-top:3px;accent-color:var(--cre)">`:''}<div>${esc(it.t)}${k==='prieres'&&it.done?'<div class="ans">Exaucée</div>':''}</div><button class="x" data-del="${k}:${i}">Retirer</button></li>`).join(''):`<li class="empty">Rien pour l'instant.</li>`}</ul>
+    <form class="row" data-addr="${k}"><input type="text" placeholder="${esc(ph)}" aria-label="${title}"><button class="btn ghost">+</button></form></div>`;
+  $('#v-refuge').innerHTML=`<h2>Mon refuge</h2><p class="muted">Viens ici quand la journée est lourde. Tout ce qui te tient debout est rassemblé.</p>
+  ${list(...RL[0].slice(0,1),RL[0][2],RL[0][1])}
+  <div class="card"><h3>Les versets que je garde</h3>${R.versets.length?R.versets.map((v,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px"><div style="flex:1"><div class="vk">${esc(v.txt)}</div><span class="muted">${esc(v.ref)}</span></div><button class="x" data-del="versets:${i}">Retirer</button></div>`).join(''):'<p class="empty">Touche « Garder » sur un verset du matin pour le retrouver ici.</p>'}</div>
+  <div class="card"><h3>Mes tableaux préférés</h3>${R.tableaux.length?R.tableaux.map((id,i)=>{const a=A.find(x=>x[0]+'|'+x[1]===id);if(!a)return'';return `<div style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center"><a href="${wiki(a)}" target="_blank" rel="noopener" style="flex:1;color:var(--ink);text-decoration:none"><span class="vk">${esc(a[0])}</span><br><span class="muted">${esc(a[1])}, ${esc(a[2])}</span></a><button class="x" data-del="tableaux:${i}">Retirer</button></div>`}).join(''):'<p class="empty">Touche « Garder » sur le tableau du jour pour le retrouver ici.</p>'}</div>
+  ${list('prieres',RL[1][2],RL[1][1])}${list('victoires',RL[2][2],RL[2][1])}
+  <div class="card"><h3>Mes données</h3><p class="muted" style="margin-top:0">Tout reste sur ce téléphone, rien n'est envoyé ailleurs. Fais une sauvegarde de temps en temps pour ne rien perdre. ${S.profile.lastBackup?'Dernière sauvegarde : '+esc(parse(S.profile.lastBackup).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+'.':'Aucune sauvegarde pour l\'instant.'}</p>
+  <div class="row" style="flex-wrap:wrap"><button class="btn" id="exp">Sauvegarder</button><label class="btn ghost" for="imp" style="display:inline-flex;align-items:center">Restaurer</label><input type="file" id="imp" accept=".json,application/json" hidden></div></div>
+  <div class="card help"><h3>Tu n'as pas à porter ça seule</h3><p style="margin:0">Si la nuit devient trop lourde, parles-en à quelqu'un : un proche, ton église, ou le <strong>3114</strong>, gratuit et joignable 24 h/24.</p></div>`;
+}
+
+/* ---------- actions ---------- */
+let armed=null;
+function confirmDel(btn,fn){if(armed===btn){fn();armed=null;return}if(armed){armed.classList.remove('sure');armed.textContent='Retirer'}armed=btn;btn.classList.add('sure');btn.textContent='Sûre ?'}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const ds=b.dataset;
+  if(b.id==='exp'){exportData();return}
+  if(ds.v){view=ds.v;document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));render();scrollTo(0,0);return}
+  if(ds.nav){const n=addD(cur,+ds.nav);if(n<=todayS()){cur=n;render()}return}
+  if(b.id==='keepart'){const a=artFor(cur),id=a[0]+'|'+a[1],T=S.profile.refuge.tableaux,i=T.indexOf(id);i<0?T.unshift(id):T.splice(i,1);save('profile',1);render();return}
+  if(b.id==='keep'){const[ref,txt]=verseFor(cur),R=S.profile.refuge,i=R.versets.findIndex(v=>v.ref===ref);i<0?R.versets.unshift({ref,txt}):R.versets.splice(i,1);save('profile',1);render();return}
+  if(ds.chk){const d=day(cur),a=d.actions[ds.chk]=d.actions[ds.chk]||{};a.done=!a.done;if(a.done)toast('+1 goutte de lumière');save('d-'+cur,1);render();return}
+  if(ds.idea){const m=DOMS.find(x=>x.k===ds.idea),d=day(cur),a=d.actions[m.k]=d.actions[m.k]||{};const i=(m.ideas.indexOf(a.t)+1)%m.ideas.length;a.t=m.ideas[i];save('d-'+cur);render();return}
+  if(ds.mood){const d=day(cur);d.mood=d.mood===+ds.mood?null:+ds.mood;save('d-'+cur,1);render();return}
+  if(ds.gf){gFilter=ds.gf;render();return}
+  if(ds.st){const[id,i]=ds.st.split(':'),g=S.profile.goals.find(x=>x.id===id);g.steps[+i].done=b.checked;if(b.checked)toast('+2 gouttes de lumière');save('profile');render();return}
+  if(ds.pr){const it=S.profile.refuge.prieres[+ds.pr];it.done=b.checked;save('profile');render();return}
+  if(ds.delg){confirmDel(b,()=>{S.profile.goals=S.profile.goals.filter(g=>g.id!==ds.delg);save('profile',1);render()});return}
+  if(ds.delf){confirmDel(b,async()=>{const id=ds.delf;try{if(idb)await idbDo('readwrite',st=>st.delete(id))}catch(_){}if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}S.profile.files=S.profile.files.filter(f=>f.id!==id);save('profile',1);render()});return}
+  if(ds.del){confirmDel(b,()=>{const[k,i]=ds.del.split(':');S.profile.refuge[k].splice(+i,1);save('profile',1);render()});return}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,inp=f.querySelector('input[type=text]'),v=(inp?.value||'').trim();
+  if(f.id==='addg'){const t=$('#gtit').value.trim();if(!t)return;S.profile.goals.unshift({id:uidGen(),dom:$('#gdom').value,title:t,steps:[]});save('profile',1);render();return}
+  if(!v)return;
+  if(f.dataset.adds){S.profile.goals.find(g=>g.id===f.dataset.adds).steps.push({t:v,done:false});save('profile',1);render();document.querySelector(`[data-adds="${f.dataset.adds}"] input`)?.focus();return}
+  if(f.dataset.addr){S.profile.refuge[f.dataset.addr].push({t:v,done:false});save('profile',1);render();document.querySelector(`[data-addr="${f.dataset.addr}"] input`)?.focus()}
+});
+
+async function exportData(){
+  S.profile.lastBackup=todayS();local();
+  const out=JSON.parse(JSON.stringify(S));
+  if(idb&&S.profile.files.length){out._files={};for(const f of S.profile.files){try{const r=await idbDo('readonly',st=>st.get(f.id));if(r)out._files[f.id]={type:r.type,data:toB64(r.buf)}}catch(_){}}}
+  const name='phare-sauvegarde-'+todayS()+'.json',blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Phare'});toast('Sauvegarde prête');render();return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Sauvegarde téléchargée');render();
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='fadd'){const l=[...e.target.files];e.target.value='';if(l.length)addFiles(l,$('#fdom').value);return}
+  if(e.target.id!=='imp'||!e.target.files[0])return;
+  const r=new FileReader();r.onload=()=>{try{const N=JSON.parse(r.result);if(!N||!N.profile||!N.days)throw 0;
+    try{localStorage.setItem(LS+'-avant-restauration',JSON.stringify(S))}catch(_){}
+    const FS=N._files||{};delete N._files;
+    S=N;S.weeks=S.weeks||{};fixProfile();local();
+    (async()=>{if(idb)for(const id in FS){try{const buf=fromB64(FS[id].data);await idbDo('readwrite',st=>st.put({buf,type:FS[id].type},id));if(URLS[id])URL.revokeObjectURL(URLS[id]);URLS[id]=URL.createObjectURL(blobOf({buf,type:FS[id].type}))}catch(_){}}render();toast('Tes données sont restaurées')})()}catch(_){toast('Ce fichier n\'est pas une sauvegarde Phare')}};
+  r.readAsText(e.target.files[0]);
+});
+function render(){
+  armed=null;checkGrowth();
+  for(const k of['today','week','goals','refuge'])$('#v-'+k).hidden=k!==view;
+  ({today:renderToday,week:renderWeek,goals:renderGoals,refuge:renderRefuge})[view]();
+  if(view==='week'){const r=$('#radar');if(r)ro.observe(r)}
+  GROW='';
+}
+render();loadFiles();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+})();
+</script>
+</body>
+</html>
