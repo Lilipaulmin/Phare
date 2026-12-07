@@ -20,8 +20,8 @@
    PICTURE: l'aube sur la mer avec le phare et son faisceau, le verset du jour posé dessous.
    COLOUR+TYPE: lagon profond #0f5c6e, ciel d'écume, corail de lever du soleil ; Newsreader pour la Parole, DM Sans pour l'appli.
    LAYOUT: une colonne de téléphone (max 600px), onglets en bas, cartes aérées. */
-:root{color-scheme:light dark;--bg:light-dark(#f7f9f9,#0b1a1f);--card:light-dark(#ffffff,#122a31);--ink:light-dark(#10282e,#e8f1f2);--soft:light-dark(#5b7177,#9db5ba);--line:light-dark(#dfe8ea,#21414a);--sea:#0f5c6e;--sea2:light-dark(#e3f0f2,#173840);--sun:#ff7a59;--sport:#f0704f;--spi:#d49b16;--rel:#d95479;--cre:#1f9e8f;--art:#7b61c9}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f7f9f9;--card:#ffffff;--ink:#10282e;--soft:#5b7177;--line:#dfe8ea;--sea:#0f5c6e;--sea2:#e3f0f2;--sky:#e9f5f3;--sun:#ff7a59;--sport:#f0704f;--spi:#d49b16;--rel:#d95479;--cre:#1f9e8f;--art:#7b61c9}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1a1f;--card:#122a31;--ink:#e8f1f2;--soft:#9db5ba;--line:#21414a;--sea2:#173840;--sky:#14343a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:600px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
@@ -85,9 +85,8 @@ textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid v
 .mood{flex:1 1 60px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
 .mood.on{background:var(--sea);color:#fff;border-color:var(--sea)}
 .presence{display:flex;gap:14px;align-items:baseline}.presence strong{font:500 40px/1 Newsreader,serif;color:var(--sea)}
-:root[data-theme=dark] .presence strong{color:#7cc7d6}
 label.f{display:block;font-size:14px;color:var(--soft);margin:12px 0 5px}
-.garden{padding:0;overflow:hidden;background:linear-gradient(180deg,light-dark(#e9f5f3,#14343a),var(--card) 70%)}
+.garden{padding:0;overflow:hidden;background:linear-gradient(180deg,var(--sky),var(--card) 70%)}
 .garden svg{display:block;width:100%;height:auto;max-height:210px}
 .garden .info{padding:4px 18px 16px}
 .garden .stage{font:500 22px/1.2 Newsreader,serif}
@@ -136,7 +135,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-to
 nav.tabs button{flex:1;max-width:150px;min-height:62px;border:0;background:transparent;cursor:pointer;color:var(--soft);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav.tabs button.on{color:var(--sea);font-weight:700}
-:root[data-theme=dark] nav.tabs button.on{color:#7cc7d6}
+@media (prefers-color-scheme:dark){nav.tabs button.on{color:#7cc7d6}}
 </style>
 <nav class="tabs" aria-label="Sections">
   <button data-v="today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M4 13H2m20 0h-2M5.6 6.6 7 8m11.4-1.4L17 8M3 19h18"/></svg>Aujourd'hui</button>
@@ -146,6 +145,9 @@ nav.tabs button.on{color:var(--sea);font-weight:700}
 </nav>
 
 <script>
+function showErr(m){try{var b=document.getElementById('err');if(!b){b=document.createElement('pre');b.id='err';b.style.cssText='white-space:pre-wrap;margin:16px;padding:14px;border-radius:12px;background:#ffe9e6;color:#8a1c12;font:13px/1.4 monospace';document.querySelector('main').prepend(b)}b.textContent='Oups, une erreur est survenue. Envoie une capture de ce message :\n\n'+m}catch(e){}}
+window.addEventListener('error',function(e){showErr((e.message||'')+' (ligne '+(e.lineno||'?')+')')});
+window.addEventListener('unhandledrejection',function(e){showErr('Promesse : '+((e.reason&&e.reason.message)||e.reason))});
 {
 const DOMS=[
  {k:'sport',n:'Sport',c:'var(--sport)',ideas:['20 min de marche','10 pompes, 20 squats','Étirements 10 min','Courir 15 min','Monter les escaliers','Une séance de gainage']},
@@ -433,7 +435,7 @@ function render(){
 }
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 }
 </script>
 </body>
